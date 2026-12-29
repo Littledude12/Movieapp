@@ -1,7 +1,8 @@
 import api from "./api";
+import type { Favorite } from "../interfaces/FavoriteInterface";
 
 export const getFavorites = async () => {
-  const response = await api.get("/FavoriteMovie");
+  const response = await api.get<Favorite[]>("/FavoriteMovie");
   return response.data;
 };
 

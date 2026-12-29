@@ -1,67 +1,23 @@
-import { useEffect, useState } from "react";
 import {
   getWantToWatch,
   removeWantToWatch,
 } from "../services/WantToWatchService";
-import movieService from "../services/movieService";
+import useSavedMovies from "../hooks/useSavedMovies";
+import useTimedMessage from "../hooks/useTimedMessage";
 
 function WantToWatchPage() {
-  const [list, setList] = useState<any[]>([]);
-  const [message, setMessage] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-
-  const loadWatchlist = async () => {
-    try {
-      setIsLoading(true);
-
-      const data = await getWantToWatch();
-
-      const movies = await Promise.all(
-        data.map(async (item: any) => {
-          const movie = await movieService.getMovieById(item.externalMovieId);
-          return {
-            ...movie,
-            externalMovieId: item.externalMovieId,
-          };
-        })
-      );
-
-
-      setList(movies);
-    } catch (error) {
-      console.error(error);
-      setMessage("Error loading watchlist.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadWatchlist();
-  }, []);
-
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = setTimeout(() => {
-      setMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [message]);
-
+  const {
+    movies: list,
+    isLoading,
+    loadError,
+    removeMovie,
+  } = useSavedMovies(getWantToWatch, removeWantToWatch);
+  const [message, setMessage] = useTimedMessage();
 
   const handleRemove = async (externalMovieId: number) => {
-    try {
-      await removeWantToWatch(externalMovieId);
-      setMessage("Movie removed.");
-      await loadWatchlist();
-    } catch (error) {
-      console.error(error);
-      setMessage("Error removing movie.");
-    }
+    const removed = await removeMovie(externalMovieId);
+    setMessage(removed ? "Movie removed." : "Error removing movie.");
   };
-  
 
   return (
     <div className="container mt-4">
@@ -72,6 +28,8 @@ function WantToWatchPage() {
 
       {isLoading ? (
         <p>Loading...</p>
+      ) : loadError ? (
+        <div className="alert alert-info mt-3 text-center">Error loading watchlist.</div>
       ) : list.length === 0 ? (
         <p className="text-white mb-4">No movies added yet.</p>
       ) : (
@@ -92,7 +50,7 @@ function WantToWatchPage() {
 
                   <button
                     className="btn btn-danger btn-sm mt-auto"
-                    onClick={() => handleRemove(movie.externalMovieId)}
+                    onClick={() => handleRemove(movie.id)}
                   >
                     Remove
                   </button>

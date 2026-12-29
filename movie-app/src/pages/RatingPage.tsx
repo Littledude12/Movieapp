@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import ratingService from "../services/ratingService";
 import movieService from "../services/movieService";
 import type { Rating } from "../interfaces/RatingInterface";
+import useTimedMessage from "../hooks/useTimedMessage";
 
 function RatingsPage() {
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [movies, setMovies] = useState<any[]>([]);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useTimedMessage();
   const [editedRatings, setEditedRatings] = useState<Record<number, number>>({});
 
 
@@ -31,17 +32,6 @@ function RatingsPage() {
 
     fetchRatingsAndMovies();
   }, []);
-
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = setTimeout(() => {
-      setMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [message]);
-
 
   const removeRatingBtn = async (externalMovieId: number) => {
     try {

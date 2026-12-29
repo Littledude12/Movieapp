@@ -1,64 +1,22 @@
-import { useState, useEffect } from "react";
 import {
   getFavorites,
   removeFavorite,
 } from "../services/favoriteService";
-import movieService from "../services/movieService";
+import useSavedMovies from "../hooks/useSavedMovies";
+import useTimedMessage from "../hooks/useTimedMessage";
 
 function FavoritesPage() {
-  const [favorites, setFavorites] = useState<any[]>([]);
-  const [message, setMessage] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const {
+    movies: favorites,
+    isLoading,
+    loadError,
+    removeMovie,
+  } = useSavedMovies(getFavorites, removeFavorite);
+  const [message, setMessage] = useTimedMessage();
 
-  const loadFavorites = async () => {
-    try {
-      setIsLoading(true);
-
-      const data = await getFavorites();
-
-      const movies = await Promise.all(
-        data.map(async (f: any) => {
-          const movie = await movieService.getMovieById(f.externalMovieId);
-          return {
-            ...movie,
-            externalMovieId: f.externalMovieId,
-          };
-        })
-      );
-
-      setFavorites(movies);
-    } catch (error) {
-      console.error(error);
-      setMessage("Could not load favorites.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadFavorites();
-  }, []);
-
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = setTimeout(() => {
-      setMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [message]);
-
-  
   const handleRemoveFavorite = async (externalMovieId: number) => {
-    try {
-      await removeFavorite(externalMovieId);
-      setMessage("Favorite removed.");
-      await loadFavorites();
-    } catch (error) {
-      console.error(error);
-      setMessage("Could not remove favorite.");
-    }
+    const removed = await removeMovie(externalMovieId);
+    setMessage(removed ? "Favorite removed." : "Could not remove favorite.");
   };
 
   return (
@@ -69,6 +27,8 @@ function FavoritesPage() {
 
       {isLoading ? (
         <p>Loading...</p>
+      ) : loadError ? (
+        <div className="alert alert-info mt-3 text-center">Could not load favorites.</div>
       ) : favorites.length === 0 ? (
         <p className="text-white mb-4">No favorites yet.</p>
       ) : (
@@ -87,9 +47,7 @@ function FavoritesPage() {
 
                   <button
                     className="btn btn-danger btn-sm mt-auto"
-                    onClick={() =>
-                      handleRemoveFavorite(movie.externalMovieId)
-                    }
+                    onClick={() => handleRemoveFavorite(movie.id)}
                   >
                     Remove
                   </button>

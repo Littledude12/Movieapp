@@ -6,6 +6,7 @@ import { addFavorite } from "../services/favoriteService";
 import { addWantToWatch } from "../services/WantToWatchService";
 import ratingService from "../services/ratingService";
 import type { MovieDetails } from "../interfaces/MovieDetailInterface";
+import useTimedMessage from "../hooks/useTimedMessage";
 
 function MovieDetailsPage() {
   const { id } = useParams();
@@ -13,7 +14,7 @@ function MovieDetailsPage() {
   const { isLoggedIn } = useAuth();
 
   const [movie, setMovie] = useState<MovieDetails | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useTimedMessage();
   const [selectedRating, setSelectedRating] = useState<number | "">("");
   const [existingRating, setExistingRating] = useState<number | null>(null);
 
@@ -51,17 +52,6 @@ function MovieDetailsPage() {
 
     fetchExistingRating();
   }, [id, isLoggedIn]);
-
-  useEffect(() => {
-    if (!message) return;
-
-    const timer = setTimeout(() => {
-      setMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [message]);
-
 
   const handleAddToFavorites = async () => {
     if (!movie) return;
