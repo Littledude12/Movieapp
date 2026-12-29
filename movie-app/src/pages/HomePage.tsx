@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import movieService from "../services/movieService";
 import type { Movie } from "../interfaces/MovieInterface";
+import MovieCard from "../components/MovieCard";
 
 function HomePage() {
   const { isLoggedIn, username } = useAuth();
@@ -70,7 +71,7 @@ function HomePage() {
       </div>
 
       <div className="container mt-5">
-        <div className="p-4 bg-white rounded shadow-sm">
+        <div className="p-4 bg-dark text-white rounded shadow-sm">
           <h3 className="mb-4">Popular Movies</h3>
 
           {isLoading ? (
@@ -83,34 +84,18 @@ function HomePage() {
             <div className="row">
               {popularMovies.slice(0, 8).map((movie) => (
                 <div className="col-md-3 mb-4" key={movie.id}>
-                  <div className="card h-100">
-                    {movie.poster_path ? (
-                      <img
-                        src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                        className="card-img-top"
-                        alt={movie.title}
-                      />
-                    ) : (
-                      <div className="p-4 text-center border-bottom">
-                        No image available
-                      </div>
-                    )}
+                  <MovieCard movie={movie}>
+                    <p className="card-text text-muted">
+                      {movie.release_date || "No release date"}
+                    </p>
 
-                    <div className="card-body d-flex flex-column">
-                      <h5 className="card-title">{movie.title}</h5>
-
-                      <p className="card-text text-muted">
-                        {movie.release_date || "No release date"}
-                      </p>
-
-                      <Link
-                        to={`/movies/${movie.id}`}
-                        className="btn btn-outline-dark mt-auto"
-                      >
-                        View Details
-                      </Link>
-                    </div>
-                  </div>
+                    <Link
+                      to={`/movies/${movie.id}`}
+                      className="btn btn-outline-light mt-auto"
+                    >
+                      View Details
+                    </Link>
+                  </MovieCard>
                 </div>
               ))}
             </div>

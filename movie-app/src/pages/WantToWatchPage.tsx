@@ -4,6 +4,7 @@ import {
 } from "../services/WantToWatchService";
 import useSavedMovies from "../hooks/useSavedMovies";
 import useTimedMessage from "../hooks/useTimedMessage";
+import MovieCard from "../components/MovieCard";
 
 function WantToWatchPage() {
   const {
@@ -36,26 +37,14 @@ function WantToWatchPage() {
         <div className="row">
           {list.map((movie) => (
             <div key={movie.id} className="col-md-3 mb-4">
-              <div className="card h-100">
-                {movie.poster_path && (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                    className="card-img-top"
-                    alt={movie.title}
-                  />
-                )}
-
-                <div className="card-body d-flex flex-column">
-                  <h6 className="card-title">{movie.title}</h6>
-
-                  <button
-                    className="btn btn-danger btn-sm mt-auto"
-                    onClick={() => handleRemove(movie.id)}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
+              <MovieCard movie={movie}>
+                <button
+                  className="btn btn-danger btn-sm mt-auto"
+                  onClick={() => handleRemove(movie.id)}
+                >
+                  Remove
+                </button>
+              </MovieCard>
             </div>
           ))}
         </div>

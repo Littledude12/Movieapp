@@ -3,6 +3,7 @@ import ratingService from "../services/ratingService";
 import movieService from "../services/movieService";
 import type { Rating } from "../interfaces/RatingInterface";
 import useTimedMessage from "../hooks/useTimedMessage";
+import MovieCard from "../components/MovieCard";
 
 function RatingsPage() {
   const [ratings, setRatings] = useState<Rating[]>([]);
@@ -105,62 +106,44 @@ function RatingsPage() {
 
           return (
             <div key={rating.id} className="col-md-3 mb-4">
-              <div className="card h-100">
-                {movie?.poster_path && (
-                  <img
-                    src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                    className="card-img-top"
-                    alt={movie.title}
-                    style={{
-                      height: "350px",
-                      objectFit: "cover",
-                    }}
-                  />
-                )}
+              <MovieCard movie={movie ?? { title: "Loading...", poster_path: null }}>
+                <span className="badge bg-primary mb-3 align-self-start">
+                  Current: {rating.score}/10
+                </span>
 
-                <div className="card-body d-flex flex-column">
-                  <h5 className="card-title">
-                    {movie ? movie.title : "Loading..."}
-                  </h5>
+                <select
+                  className="form-select form-select-sm mb-2"
+                  value={editedRatings[rating.externalMovieId] || rating.score}
+                  onChange={(e) =>
+                    handleRatingChange(
+                      rating.externalMovieId,
+                      Number(e.target.value)
+                    )
+                  }
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
+                    <option key={score} value={score}>
+                      {score}
+                    </option>
+                  ))}
+                </select>
 
-                  <span className="badge bg-primary mb-3 align-self-start">
-                    Current: {rating.score}/10
-                  </span>
+                <button
+                  className="btn btn-outline-success btn-sm mb-2"
+                  onClick={() => updateRatingBtn(rating.externalMovieId)}
+                  // Knappen er deaktivert til brukeren har valgt en annen score enn den lagrede
+                  disabled={(editedRatings[rating.externalMovieId] ?? rating.score) === rating.score}
+                >
+                  Update Rating
+                </button>
 
-                  <select
-                    className="form-select form-select-sm mb-2"
-                    value={editedRatings[rating.externalMovieId] || rating.score}
-                    onChange={(e) =>
-                      handleRatingChange(
-                        rating.externalMovieId,
-                        Number(e.target.value)
-                      )
-                    }
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
-                      <option key={score} value={score}>
-                        {score}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button
-                    className="btn btn-outline-success btn-sm mb-2"
-                    onClick={() => updateRatingBtn(rating.externalMovieId)}
-                    // Knappen er deaktivert til brukeren har valgt en annen score enn den lagrede
-                    disabled={(editedRatings[rating.externalMovieId] ?? rating.score) === rating.score}
-                  >
-                    Update Rating
-                  </button>
-
-                  <button
-                    className="btn btn-danger btn-sm mt-auto"
-                    onClick={() => removeRatingBtn(rating.externalMovieId)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
+                <button
+                  className="btn btn-danger btn-sm mt-auto"
+                  onClick={() => removeRatingBtn(rating.externalMovieId)}
+                >
+                  Delete
+                </button>
+              </MovieCard>
             </div>
           );
         })}

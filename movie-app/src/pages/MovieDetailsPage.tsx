@@ -192,9 +192,16 @@ function MovieDetailsPage() {
                 Add to Watchlist
               </button>
 
-              <div className="d-flex gap-2">
+              <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
+                <label htmlFor="rating-select" className="form-label text-light mb-0">
+                  Your rating:
+                </label>
+
                 <select
+                  id="rating-select"
                   className="form-select"
+                  data-bs-theme="dark"
+                  style={{ maxWidth: "200px" }}
                   value={selectedRating}
                   onChange={(e) =>
                     setSelectedRating(

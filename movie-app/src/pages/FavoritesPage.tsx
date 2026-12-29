@@ -4,6 +4,7 @@ import {
 } from "../services/favoriteService";
 import useSavedMovies from "../hooks/useSavedMovies";
 import useTimedMessage from "../hooks/useTimedMessage";
+import MovieCard from "../components/MovieCard";
 
 function FavoritesPage() {
   const {
@@ -35,24 +36,14 @@ function FavoritesPage() {
         <div className="row">
           {favorites.map((movie) => (
             <div key={movie.id} className="col-md-3 mb-4">
-              <div className="card h-100">
-                <img
-                  src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                  className="card-img-top"
-                  alt={movie.title}
-                />
-
-                <div className="card-body d-flex flex-column">
-                  <h6 className="card-title">{movie.title}</h6>
-
-                  <button
-                    className="btn btn-danger btn-sm mt-auto"
-                    onClick={() => handleRemoveFavorite(movie.id)}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
+              <MovieCard movie={movie}>
+                <button
+                  className="btn btn-danger btn-sm mt-auto"
+                  onClick={() => handleRemoveFavorite(movie.id)}
+                >
+                  Remove
+                </button>
+              </MovieCard>
             </div>
           ))}
         </div>
